@@ -3,6 +3,7 @@
 import json
 import shutil
 import subprocess
+import sys
 import wave
 from pathlib import Path
 from urllib.parse import quote
@@ -826,15 +827,22 @@ def video_view(name):
 
 
 def open_folder(name):
-    """動画のあるフォルダを Windows のエクスプローラーで開く。
+    """動画のあるフォルダを開く。WSL では Windows のエクスプローラー、Mac では Finder。
 
     WSL から Windows 側を開くので、explorer.exe と wslpath に頼る。
-    どちらかが無ければ、そう言って断る（静かに失敗させない）。
+    Mac では open に頼る（2026-12-13）。
+    どれも無ければ、そう言って断る（静かに失敗させない）。
     """
     ep_dir = episodes.resolve(name)
     folder = ep_dir / "04_video"
     if not folder.is_dir():
         raise episodes.EpisodeError("動画の置き場がまだありません")
+    if sys.platform == "darwin" and shutil.which("open"):
+        try:
+            subprocess.Popen(["open", str(folder)])
+        except OSError as exc:
+            raise episodes.EpisodeError(f"フォルダを開けませんでした: {exc}") from exc
+        return {"opened": str(folder)}
     if not shutil.which("explorer.exe") or not shutil.which("wslpath"):
         raise episodes.EpisodeError(
             f"この環境では開けません。場所: {folder}"
