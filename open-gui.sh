@@ -20,7 +20,7 @@ PORT="8000"
 for arg in "$@"; do
   case "$arg" in
     -h|--help) sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    ''|*[!0-9]*) echo "ポートは数字で指定してください: $arg（--help で使い方を表示）" >&2; exit 1 ;;
+    ''|*[!0-9]*) echo "ポートは数字で指定してください: ${arg}（--help で使い方を表示）" >&2; exit 1 ;;
     *) PORT="$arg" ;;
   esac
 done

@@ -40,7 +40,7 @@ for arg in "$@"; do
     --open-freelife) OPEN_FREELIFE="on" ;;
     --with-hoso)     WITH_HOSO="on" ;;
     -h|--help)     sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "知らないオプションです: $arg（--help で使い方を表示）" >&2; exit 1 ;;
+    *) echo "知らないオプションです: ${arg}（--help で使い方を表示）" >&2; exit 1 ;;
   esac
 done
 
@@ -204,7 +204,7 @@ start_freelife() {
 
 if [[ "$WITH_FREELIFE" == "on" || "$OPEN_FREELIFE" == "on" ]]; then
   if [[ ! -x "$FL_DIR/start.sh" ]]; then
-    say "（フリーライフが見つからないため、okuradi だけ用意します: $FL_DIR）"
+    say "（フリーライフが見つからないため、okuradi だけ用意します: ${FL_DIR}）"
     OPEN_FREELIFE="off"
   elif ensure_freelife_workspace; then
     [[ "$WITH_FREELIFE" == "on" ]] && start_freelife
@@ -220,7 +220,7 @@ HOSO_DIR="${HOSO_DIR:-$HOME/workspace/r-hoso}"
 
 if [[ "$WITH_HOSO" == "on" ]]; then
   if [[ ! -d "$HOSO_DIR" ]]; then
-    say "（アール放送局が見つからないため、飛ばします: $HOSO_DIR）"
+    say "（アール放送局が見つからないため、飛ばします: ${HOSO_DIR}）"
   elif [[ -n "$(workspace_by_label r-hoso)" ]]; then
     say "アール放送局のワークスペースはすでにあります"
   else

@@ -20,7 +20,7 @@
 set -u
 
 CMD="${1:-open}"
-[ "${HERDR_ENV:-}" = "1" ] || { echo "Herdr の外なので、作業のペインは扱わなかった（$CMD）"; exit 0; }
+[ "${HERDR_ENV:-}" = "1" ] || { echo "Herdr の外なので、作業のペインは扱わなかった（${CMD}）"; exit 0; }
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 DIFF=変更 LOG=GUIログ TODAY=今日の一手
@@ -127,5 +127,5 @@ close)
   ;;
 
 *)
-  echo "知らないサブコマンド: $CMD（open / gui / close）"; exit 1 ;;
+  echo "知らないサブコマンド: ${CMD}（open / gui / close）"; exit 1 ;;
 esac
