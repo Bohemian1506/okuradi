@@ -155,7 +155,7 @@ def run_after_start(tmp_path, *, code, prompt_out=PROMPT_OK, cont=False, mark=Fa
     返すのは (画面に出た言葉, herdr に渡った引数の行)。
     """
     lines = START.read_text(encoding="utf-8").splitlines()
-    begin = lines.index('  case "$code" in', lines.index('  mapfile -t -O 1 args < <(lead_args)'))
+    begin = lines.index('  case "$code" in', lines.index('  while IFS= read -r a; do [[ -n "$a" ]] && args+=("$a"); done < <(lead_args)'))
     end = lines.index("  esac", begin)
     block = "\n".join(lines[begin:end + 1])
     funcs = "".join(
@@ -246,14 +246,14 @@ def test_名前の付いた作業のペインにはClaudeを置かない():
 def test_claudeに渡る直前の引数を通しで見る(tmp_path, cont, mark, expected):
     """`lead_args` から `herdr agent start` の呼び出しまでを、**start.sh の実物の行**で通す（#198 のレビュー）。
 
-    関数だけ試すと、組み立て方（`args=(--)`・`mapfile -O 1`）を変えたときの壊れ方に気づけない。
+    関数だけ試すと、組み立て方（`args=(--)`・`while read`）を変えたときの壊れ方に気づけない。
     `herdr` は偽物にして、受け取った引数を1行に1つ返させる。
     """
     text = START.read_text(encoding="utf-8")
     func = subprocess.run(["sed", "-n", "/^lead_args()/,/^}/p", str(START)],
                           capture_output=True, text=True, check=True).stdout
     lines = [l.strip() for l in text.splitlines()]
-    build = [l for l in lines if l in ("args=(--)", "mapfile -t -O 1 args < <(lead_args)")]
+    build = [l for l in lines if l in ("args=(--)", 'while IFS= read -r a; do [[ -n "$a" ]] && args+=("$a"); done < <(lead_args)')]
     call = [l for l in lines if l.startswith('out=$(herdr agent start "$LEAD"')]
     assert len(build) == 2 and len(call) == 1, "組み立てと呼び出しの行が見つからない"
     if mark:

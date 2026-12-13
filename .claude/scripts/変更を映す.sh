@@ -9,7 +9,8 @@ set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 F=.claude/state/変更.txt
 
-stamp() { stat -c %y "$F" 2>/dev/null; }
+# stat -c は Linux、stat -f は Mac の書き方。Mac も秒より細かく取る（同じ秒に2回直しても映すため。2026-12-13）
+stamp() { stat -c %y "$F" 2>/dev/null || stat -f %.9Fm "$F" 2>/dev/null; }
 
 clear
 last=$(stamp)

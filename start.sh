@@ -40,7 +40,7 @@ for arg in "$@"; do
     --open-freelife) OPEN_FREELIFE="on" ;;
     --with-hoso)     WITH_HOSO="on" ;;
     -h|--help)     sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-    *) echo "知らないオプションです: $arg（--help で使い方を表示）" >&2; exit 1 ;;
+    *) echo "知らないオプションです: ${arg}（--help で使い方を表示）" >&2; exit 1 ;;
   esac
 done
 
@@ -139,7 +139,13 @@ server_running() { herdr status server --json 2>/dev/null | jq -e '.running == t
 
 if ! server_running; then
   say "Herdr を起動します"
-  setsid -f herdr server >/dev/null 2>&1 </dev/null
+  # Mac には setsid が無い。そのときは nohup で切り離す（2026-12-13）
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -f herdr server >/dev/null 2>&1 </dev/null
+  else
+    nohup herdr server >/dev/null 2>&1 </dev/null &
+    disown
+  fi
   for _ in $(seq 1 40); do server_running && break; sleep 0.25; done
   server_running || fail "Herdr を起動できませんでした。~/.config/herdr/ のログを見るか、もう一度実行してください"
 fi
@@ -198,7 +204,7 @@ start_freelife() {
 
 if [[ "$WITH_FREELIFE" == "on" || "$OPEN_FREELIFE" == "on" ]]; then
   if [[ ! -x "$FL_DIR/start.sh" ]]; then
-    say "（フリーライフが見つからないため、okuradi だけ用意します: $FL_DIR）"
+    say "（フリーライフが見つからないため、okuradi だけ用意します: ${FL_DIR}）"
     OPEN_FREELIFE="off"
   elif ensure_freelife_workspace; then
     [[ "$WITH_FREELIFE" == "on" ]] && start_freelife
@@ -214,7 +220,7 @@ HOSO_DIR="${HOSO_DIR:-$HOME/workspace/r-hoso}"
 
 if [[ "$WITH_HOSO" == "on" ]]; then
   if [[ ! -d "$HOSO_DIR" ]]; then
-    say "（アール放送局が見つからないため、飛ばします: $HOSO_DIR）"
+    say "（アール放送局が見つからないため、飛ばします: ${HOSO_DIR}）"
   elif [[ -n "$(workspace_by_label r-hoso)" ]]; then
     say "アール放送局のワークスペースはすでにあります"
   else
@@ -287,7 +293,8 @@ else
   fi
 
   args=(--)
-  mapfile -t -O 1 args < <(lead_args)
+  # Mac 標準の bash 3.2 には mapfile が無いので、1行ずつ足す（2026-12-13）
+  while IFS= read -r a; do [[ -n "$a" ]] && args+=("$a"); done < <(lead_args)
 
   if [[ "$CONTINUE" == "on" ]]; then
     say "$LEAD を、前回の会話の続きから起動します"
