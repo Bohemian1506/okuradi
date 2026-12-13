@@ -12,7 +12,9 @@
 set -uo pipefail
 
 day="${1:-$(date +%F)}"
-next=$(date -d "$day +1 day" +%F 2>/dev/null) || { echo "日付が読めません: $day" >&2; exit 1; }
+# date -d は GNU（WSL）、date -j -v は Mac の書き方（2026-12-13）
+next=$(date -d "$day +1 day" +%F 2>/dev/null || date -j -f %F -v+1d "$day" +%F 2>/dev/null) \
+  || { echo "日付が読めません: $day" >&2; exit 1; }
 
 first=$(git log --since="$day 00:00" --until="$next 00:00" --pretty=%H | tail -1)
 if [[ -z "$first" ]]; then

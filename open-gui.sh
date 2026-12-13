@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 制作GUI を Windows のブラウザで開く。
+# 制作GUI を Windows のブラウザで開く（Mac では手元のブラウザ）。
 #
 #   ./open-gui.sh [ポート]
 #
@@ -27,6 +27,17 @@ done
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'エラー: %s\n' "$*" >&2; exit 1; }
+
+# Mac では、手元のブラウザで 127.0.0.1 を開くだけ（WSL の IP を調べなくてよい。2026-12-13）
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  url="http://127.0.0.1:$PORT"
+  curl -s -o /dev/null --max-time 3 "$url/" 2>/dev/null || fail "$PORT 番でサーバーが動いていません。先に起動してください:
+
+  .venv/bin/python -m uvicorn web.main:app --reload"
+  say "$url を開きます"
+  open "$url"
+  exit 0
+fi
 
 # WSL の中で動いているか。Windows のブラウザを開くのに explorer.exe を使うため
 command -v explorer.exe >/dev/null 2>&1 \
