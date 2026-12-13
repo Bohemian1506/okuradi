@@ -139,7 +139,13 @@ server_running() { herdr status server --json 2>/dev/null | jq -e '.running == t
 
 if ! server_running; then
   say "Herdr を起動します"
-  setsid -f herdr server >/dev/null 2>&1 </dev/null
+  # Mac には setsid が無い。そのときは nohup で切り離す（2026-12-13）
+  if command -v setsid >/dev/null 2>&1; then
+    setsid -f herdr server >/dev/null 2>&1 </dev/null
+  else
+    nohup herdr server >/dev/null 2>&1 </dev/null &
+    disown
+  fi
   for _ in $(seq 1 40); do server_running && break; sleep 0.25; done
   server_running || fail "Herdr を起動できませんでした。~/.config/herdr/ のログを見るか、もう一度実行してください"
 fi
@@ -287,7 +293,8 @@ else
   fi
 
   args=(--)
-  mapfile -t -O 1 args < <(lead_args)
+  # Mac 標準の bash 3.2 には mapfile が無いので、1行ずつ足す（2026-12-13）
+  while IFS= read -r a; do [[ -n "$a" ]] && args+=("$a"); done < <(lead_args)
 
   if [[ "$CONTINUE" == "on" ]]; then
     say "$LEAD を、前回の会話の続きから起動します"
